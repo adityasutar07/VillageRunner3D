@@ -93,4 +93,11 @@ public class PlayerRunner : MonoBehaviour
         transform.localScale = new Vector3(originalScale.x, originalScale.y * 0.5f, originalScale.z);
         groundY = 1.0f; // Keep capsule resting on the road while crouched
     }
+    void OnCollisionEnter(Collision collision)
+{
+    if (collision.gameObject.CompareTag("Obstacle"))
+    {
+        GameManager.Instance.TriggerGameOver();
+    }
+}
 }
