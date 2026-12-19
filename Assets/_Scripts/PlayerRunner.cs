@@ -3,6 +3,9 @@ using UnityEngine.InputSystem;
 
 public class PlayerRunner : MonoBehaviour
 {
+    private Vector2 touchStartPos;
+    private bool isSwiping = false;
+    private float minSwipeDistance = 50f;
     public float forwardSpeed = 12f;
     public float laneDistance = 2f;
     public float laneSwitchSpeed = 10f;
@@ -27,9 +30,13 @@ public class PlayerRunner : MonoBehaviour
 
     void Update()
     {
+        DetectSwipe();
+
         // Always move forward along Z axis
         Vector3 move = Vector3.forward * forwardSpeed * Time.deltaTime;
         transform.Translate(move, Space.World);
+
+        bool isGrounded = transform.position.y <= groundY + 0.05f;
 
         if (Keyboard.current != null)
         {
@@ -41,7 +48,6 @@ public class PlayerRunner : MonoBehaviour
                 currentLane = Mathf.Max(0, currentLane - 1);
 
             // Jump (Space, W, or Up Arrow)
-            bool isGrounded = transform.position.y <= groundY + 0.05f;
             if (isGrounded && !isSliding && (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame))
             {
                 verticalVelocity = jumpForce;
@@ -86,6 +92,44 @@ public class PlayerRunner : MonoBehaviour
         }
     }
 
+    void DetectSwipe()
+    {
+        if (Input.touchCount > 0)
+        {
+            UnityEngine.Touch touch = Input.GetTouch(0);
+
+            if (touch.phase == UnityEngine.TouchPhase.Began)
+            {
+                touchStartPos = touch.position;
+                isSwiping = true;
+            }
+            else if (touch.phase == UnityEngine.TouchPhase.Ended && isSwiping)
+            {
+                Vector2 delta = touch.position - touchStartPos;
+                isSwiping = false;
+
+                if (delta.magnitude < minSwipeDistance) return;
+
+                bool isGrounded = transform.position.y <= groundY + 0.05f;
+
+                if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
+                {
+                    if (delta.x > 0)
+                        currentLane = Mathf.Min(2, currentLane + 1);
+                    else
+                        currentLane = Mathf.Max(0, currentLane - 1);
+                }
+                else
+                {
+                    if (delta.y > 0 && isGrounded && !isSliding)
+                        verticalVelocity = jumpForce;
+                    else if (delta.y < 0 && isGrounded && !isSliding)
+                        StartSlide();
+                }
+            }
+        }
+    }
+
     void StartSlide()
     {
         isSliding = true;
@@ -93,11 +137,12 @@ public class PlayerRunner : MonoBehaviour
         transform.localScale = new Vector3(originalScale.x, originalScale.y * 0.5f, originalScale.z);
         groundY = 1.0f; // Keep capsule resting on the road while crouched
     }
+
     void OnCollisionEnter(Collision collision)
-{
-    if (collision.gameObject.CompareTag("Obstacle"))
     {
-        GameManager.Instance.TriggerGameOver();
+        if (collision.gameObject.CompareTag("Obstacle"))
+        {
+            GameManager.Instance.TriggerGameOver();
+        }
     }
-}
 }
