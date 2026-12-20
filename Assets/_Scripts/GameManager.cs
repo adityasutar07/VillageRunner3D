@@ -8,7 +8,9 @@ public class GameManager : MonoBehaviour
 
     public Transform player;
     public TextMeshProUGUI distanceText;
+    public TextMeshProUGUI coinText;
     public GameObject gameOverPanel;
+    public int coinCount = 0;
 
     private float startZ;
     private bool isGameOver = false;
@@ -23,6 +25,7 @@ public class GameManager : MonoBehaviour
     {
         if (player != null) startZ = player.position.z;
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (coinText != null) coinText.text = "Coins: 0";
     }
 
     void Update()
@@ -47,5 +50,14 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void AddCoin()
+    {
+        coinCount++;
+        if (coinText != null)
+        {
+            coinText.text = "Coins: " + coinCount;
+        }
     }
 }
