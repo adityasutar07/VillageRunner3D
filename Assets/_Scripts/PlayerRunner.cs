@@ -7,6 +7,8 @@ public class PlayerRunner : MonoBehaviour
     private bool isSwiping = false;
     private float minSwipeDistance = 50f;
     public float forwardSpeed = 12f;
+    public float maxSpeed = 28f;
+    public float speedIncreaseRate = 0.25f;
     public float laneDistance = 2f;
     public float laneSwitchSpeed = 10f;
 
@@ -33,6 +35,11 @@ public class PlayerRunner : MonoBehaviour
         DetectSwipe();
 
         // Always move forward along Z axis
+        // Gradually increase speed up to maxSpeed
+        if (forwardSpeed < maxSpeed)
+    {
+    forwardSpeed += speedIncreaseRate * Time.deltaTime;
+    }
         Vector3 move = Vector3.forward * forwardSpeed * Time.deltaTime;
         transform.Translate(move, Space.World);
 
