@@ -4,6 +4,8 @@ using TMPro;
 
 public class GameManager : MonoBehaviour
 {
+    public GameObject startPanel;
+    private bool isGameStarted = false;
     public static GameManager Instance;
 
     public Transform player;
@@ -28,17 +30,33 @@ public class GameManager : MonoBehaviour
         if (player != null) startZ = player.position.z;
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (coinText != null) coinText.text = "Coins: 0";
+        if (startPanel != null)
+{
+    startPanel.SetActive(true);
+    isGameStarted = false;
+    Time.timeScale = 0f;
+}
+else
+{
+    isGameStarted = true;
+    Time.timeScale = 1f;
+}
     }
 
     void Update()
     {
-        if (isGameOver || player == null) return;
+        if(!isGameStarted || isGameOver || player == null) return;
 
         currentDistance = Mathf.Max(0f, player.position.z - startZ);
         if (distanceText != null)
             distanceText.text = Mathf.FloorToInt(currentDistance) + " m";
     }
-
+    public void StartGame()
+{
+    isGameStarted = true;
+    if (startPanel != null) startPanel.SetActive(false);
+    Time.timeScale = 1f;
+}
     public void TriggerGameOver()
     {
         if (isGameOver) return;
