@@ -9,10 +9,12 @@ public class GameManager : MonoBehaviour
     public Transform player;
     public TextMeshProUGUI distanceText;
     public TextMeshProUGUI coinText;
+    public TextMeshProUGUI highScoreText;
     public GameObject gameOverPanel;
     public int coinCount = 0;
 
     private float startZ;
+    private float currentDistance = 0f;
     private bool isGameOver = false;
 
     void Awake()
@@ -32,9 +34,9 @@ public class GameManager : MonoBehaviour
     {
         if (isGameOver || player == null) return;
 
-        float dist = Mathf.Max(0f, player.position.z - startZ);
+        currentDistance = Mathf.Max(0f, player.position.z - startZ);
         if (distanceText != null)
-            distanceText.text = Mathf.FloorToInt(dist) + " m";
+            distanceText.text = Mathf.FloorToInt(currentDistance) + " m";
     }
 
     public void TriggerGameOver()
@@ -42,6 +44,22 @@ public class GameManager : MonoBehaviour
         if (isGameOver) return;
         isGameOver = true;
         Time.timeScale = 0f;
+
+        int distInt = Mathf.FloorToInt(currentDistance);
+        int bestDist = PlayerPrefs.GetInt("BestDistance", 0);
+        if (distInt > bestDist)
+        {
+            bestDist = distInt;
+            PlayerPrefs.SetInt("BestDistance", bestDist);
+        }
+
+        int totalCoins = PlayerPrefs.GetInt("TotalCoins", 0) + coinCount;
+        PlayerPrefs.SetInt("TotalCoins", totalCoins);
+        PlayerPrefs.Save();
+
+        if (highScoreText != null)
+            highScoreText.text = "Best: " + bestDist + " m  |  Total Coins: " + totalCoins;
+
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
     }
